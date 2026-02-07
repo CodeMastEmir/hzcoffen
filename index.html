@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>@</title>
+
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+/* ================= CURSOR ================= */
+html, body {
+  cursor: url("favicon.png") 0 0, auto;
+}
+
+a, button, input, .overlay {
+  cursor: url("favicon.png") 0 0, pointer;
+}
+
+/* ================= BASE ================= */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+  background: #000;
+}
+
+/* ================= BACKGROUND ================= */
+.video-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+.dark-layer {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.35);
+  z-index: -1;
+}
+
+/* ================= OVERLAY ================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.85);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  transition: opacity .9s ease;
+}
+
+.overlay.hide {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.click-text {
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  color: rgba(255,255,255,.95);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%   { opacity:.55; transform:scale(1); }
+  50%  { opacity:1;   transform:scale(1.025); }
+  100% { opacity:.55; transform:scale(1); }
+}
+
+/* ================= AUDIO ================= */
+.audio-wrapper {
+  position: fixed;
+  top: 22px;
+  left: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(30,30,30,.55);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,.12);
+  opacity: 0;
+  transition: .4s ease;
+}
+
+.audio-wrapper.visible {
+  opacity: 1;
+}
+
+#audioBtn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 18px;
+}
+
+#volume {
+  -webkit-appearance: none;
+  width: 90px;
+  height: 4px;
+  background: rgba(255,255,255,.25);
+  border-radius: 4px;
+}
+
+#volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* ================= CARD ================= */
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 360px;
+  padding: 36px;
+  border-radius: 24px;
+  background: rgba(20,20,20,.55);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,.12);
+  text-align: center;
+  color: white;
+}
+
+.avatar {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  margin: 0 auto 22px;
+  overflow: hidden;
+  border: 2px solid rgba(255,255,255,.9);
+}
+
+.avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  font-size: 26px;
+  font-weight: 800;
+  margin-bottom: 22px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15);
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  transition: .3s ease;
+}
+
+.link:hover {
+  background: rgba(255,255,255,.15);
+  transform: translateY(-2px);
+}
+</style>
+</head>
+
+<body>
+
+<div class="audio-wrapper" id="audioBox">
+  <button id="audioBtn"><i class="fa-solid fa-volume-high"></i></button>
+  <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
+</div>
+
+<video class="video-bg" src="kar.mp4" autoplay muted loop playsinline></video>
+<div class="dark-layer"></div>
+<audio id="music" src="şarkı.mp3" loop></audio>
+
+<div class="overlay" id="overlay">
+  <div class="click-text">CLICK TO ENTER...</div>
+</div>
+
+<div class="card">
+  <div class="avatar">
+    <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3Mxc29obzRkOGR4OHdxc2NxM295NzRmdXJhdGg1ajBjd3A0ZmZheCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/8pDW1UEt7yHOFUjQDB/giphy.gif">
+  </div>
+  <div class="name">HzCoffen</div>
+  <a class="link" href="https://www.instagram.com/emirh_w/" target="_blank">
+    <i class="fab fa-instagram"></i> Instagram
+  </a>
+</div>
+
+<script>
+/* ================= AUDIO ================= */
+const overlay = document.getElementById("overlay");
+const music   = document.getElementById("music");
+const audioBox= document.getElementById("audioBox");
+const btn     = document.getElementById("audioBtn");
+const vol     = document.getElementById("volume");
+const icon    = btn.querySelector("i");
+
+overlay.onclick = () => {
+  music.volume = vol.value;
+  music.play();
+  overlay.classList.add("hide");
+  audioBox.classList.add("visible");
+  setTimeout(() => overlay.remove(), 900);
+};
+
+vol.oninput = e => {
+  music.volume = e.target.value;
+  music.muted = false;
+  icon.className = "fa-solid fa-volume-high";
+};
+
+btn.onclick = () => {
+  music.muted = !music.muted;
+  icon.className = music.muted
+    ? "fa-solid fa-volume-xmark"
+    : "fa-solid fa-volume-high";
+};
+
+/* ================= TITLE ANIMATION (BUG FIXED) ================= */
+const titleText = "@HzCoffen";
+let index = 1;
+let deleting = false;
+
+function animateTitle() {
+  document.title = titleText.slice(0, index);
+  let delay = 300;
+
+  if (!deleting) {
+    index++;
+    if (index === titleText.length + 1) {
+      deleting = true;
+      delay = 700; // tam yazınca bekle
+    }
+  } else {
+    index--;
+    if (index === 1) {
+      deleting = false;
+      delay = 250; // @ kalınca bekle
+    }
+  }
+
+  setTimeout(animateTitle, delay);
+}
+
+animateTitle();
+</script>
+
+</body>
+</html>
